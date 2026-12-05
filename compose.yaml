@@ -1,0 +1,19 @@
+services:
+  minisafe:
+    build: .
+    ports:
+      - "${PORT:-8000}:8000"
+
+  db:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
