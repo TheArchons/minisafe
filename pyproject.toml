@@ -1,0 +1,14 @@
+[project]
+name = "minisafe"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi[standard]>=0.165.2",
+    "jinja2>=3.1.6",
+    "sqlalchemy>=2.1.10",
+]
+
+[tool.fastapi]
+entrypoint = "src.main:app"
