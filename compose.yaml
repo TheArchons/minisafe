@@ -2,7 +2,7 @@ services:
   minisafe:
     build: .
     ports:
-      - "${PORT:-8000}:8000"
+      - "${PORT:-8080}:8000"
 
   db:
     image: postgres:19
