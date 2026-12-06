@@ -3,12 +3,12 @@ from typing import Annotated
 from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Request, Form
 from argon2 import PasswordHasher
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from sqlalchemy import select
 from fastapi.responses import RedirectResponse
 
 from src.db.session import Session
-from src.db.user import Users
+from src.db.users import Users
 
 ph = PasswordHasher()
 

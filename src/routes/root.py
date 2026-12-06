@@ -1,7 +1,5 @@
 from fastapi import APIRouter, Request
 
-from src.settings import settings
-
 router = APIRouter()
 
 

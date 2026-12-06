@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy.orm import Mapped, mapped_column
 from .base import Base
 from enum import Enum
@@ -15,3 +17,4 @@ class Users(Base):
     username: Mapped[str] = mapped_column(unique=True)
     password_hash: Mapped[str]
     role: Mapped[Role]
+    s3_folder: Mapped[uuid.UUID] = mapped_column(default=uuid.UUID)

@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from sqlalchemy import select
 
 from src.db.session import Session
-from src.db.user import Users, Role
+from src.db.users import Users, Role
 from src.settings import settings
 from src.utils.auth import create_user
 

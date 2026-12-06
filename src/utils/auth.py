@@ -2,7 +2,7 @@ from argon2 import PasswordHasher
 from sqlalchemy.dialects.postgresql import insert
 
 from src.db.session import Session
-from src.db.user import Role, Users
+from src.db.users import Role, Users
 
 ph = PasswordHasher()
 
