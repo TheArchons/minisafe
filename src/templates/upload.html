@@ -1,0 +1,17 @@
+{% extends "dashboard.html" %}
+
+{% block title %}Index{% endblock %}
+
+{% block head %}
+{{ super() }}
+<script src="/static/upload.js"></script>
+{% endblock %}
+
+{% block body %}
+{{ super() }}
+<h1>Upload</h1>
+<form class="form" onsubmit="upload(this); return false">
+    <input type="file" name="files" multiple>
+    <input type="submit" name="submit">
+</form>
+{% endblock %}
