@@ -6,6 +6,7 @@
 <h1>Login</h1>
 
 <form action="{{ url_for('login_form') }}" method="POST" class="form">
+    <p>{{ error }}</p>
     <div class="form-field">
         <label for="username">Username</label>
         <input id="username" name="username" type="text" required>
@@ -13,7 +14,7 @@
 
     <div class="form-field">
         <label for="password">Password</label>
-        <input id="password" name="password" type="text" required>
+        <input id="password" name="password" type="password" required>
     </div>
 
     <input id="submit" type="submit" value="Submit">
