@@ -51,3 +51,10 @@ async def login_submit(request: Request, user: Annotated[LoginForm, Form()]):
     }
 
     return RedirectResponse(url="/", status_code=303)  # TODO Redirect to the previous url
+
+
+@router.get("/logout")
+async def logout(request: Request):
+    request.session.clear()
+
+    return RedirectResponse(url="/auth/login", status_code=303)
