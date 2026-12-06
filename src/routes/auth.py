@@ -45,6 +45,9 @@ async def login_submit(request: Request, user: Annotated[LoginForm, Form()]):
             request=request, name="login.html", context={"error": "Invalid Usersname or Password"}
         )
 
-    request.session["user_id"] = saved_user.id
+    request.session["user"] = {
+        "id": saved_user.id,
+        "role": saved_user.role.value
+    }
 
     return RedirectResponse(url="/", status_code=303)  # TODO Redirect to the previous url

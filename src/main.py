@@ -16,13 +16,24 @@ app = FastAPI(lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
-app.state.templates = Jinja2Templates(directory=BASE_DIR / "templates")
+# Jinja
+
+
+def current_user(request: Request):
+    """For Jinja2 context_processors, so the dashboard has user information"""
+    return {'user': request.session.get('user')}
+
+
+app.state.templates = Jinja2Templates(
+    directory=BASE_DIR / "templates",
+    context_processors=[current_user]
+)
 
 
 # Middleware
 @app.middleware("http")
 async def require_session_middleware(request: Request, call_next):
-    logged_in = "user_id" in request.session
+    logged_in = "user" in request.session
     if request.url.path == "/auth/login":
         if logged_in:
             return RedirectResponse("/", 303)  # they're logged in so they shouldn't be on the login page

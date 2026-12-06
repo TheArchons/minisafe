@@ -1,8 +1,9 @@
-{% extends "base.html" %}
+{% extends "dashboard.html" %}
 
 {% block title %}Index{% endblock %}
 
 {% block body %}
+{{ super() }}
 <p>Hello</p>
 <ul>
     {% for item in items %}
