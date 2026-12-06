@@ -6,7 +6,6 @@ BASE_DIR = Path(__file__).resolve().parent
 
 
 class Settings(BaseSettings):
-    debug: bool = False
     secret_key: str
     database_url: str
     port: int = 8080

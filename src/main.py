@@ -3,6 +3,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
+from starlette.responses import RedirectResponse
 from starlette.templating import Jinja2Templates
 
 from src.lifespan import lifespan
@@ -17,8 +18,21 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 app.state.templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
+
 # Middleware
-app.add_middleware(SessionMiddleware, secret_key=settings.secret_key)
+@app.middleware("http")
+async def require_session_middleware(request: Request, call_next):
+    logged_in = "user_id" in request.session
+    if request.url.path == "/auth/login":
+        if logged_in:
+            return RedirectResponse("/", 303)  # they're logged in so they shouldn't be on the login page
+    elif not logged_in and not (request.url.path == 'static' or request.url.path.startswith('/static/')):
+        # not logged in
+        return RedirectResponse("/auth/login", status_code=303)
+
+    return await call_next(request)
+
+app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only=True)
 
 # Routers
 
