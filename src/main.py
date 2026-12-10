@@ -7,7 +7,7 @@ from starlette.responses import RedirectResponse
 from starlette.templating import Jinja2Templates
 
 from src.lifespan import lifespan
-from src.routes import root, auth, upload
+from src.routes import root, auth, upload, api
 from src.settings import settings
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -50,3 +50,4 @@ app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only
 app.include_router(root.router)
 app.include_router(auth.router, prefix="/auth")
 app.include_router(upload.router, prefix="/upload")
+app.include_router(api.router, prefix="/api")

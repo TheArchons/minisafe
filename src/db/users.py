@@ -17,4 +17,4 @@ class Users(Base):
     username: Mapped[str] = mapped_column(unique=True)
     password_hash: Mapped[str]
     role: Mapped[Role]
-    s3_folder: Mapped[uuid.UUID] = mapped_column(default=uuid.UUID)
+    s3_folder: Mapped[uuid.UUID] = mapped_column(default=uuid.uuid4)

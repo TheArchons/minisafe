@@ -14,7 +14,7 @@ from src.settings import settings
 router = APIRouter()
 
 PRESIGNED_URL_EXPIRATION = 3600 * 24  # 24 hours
-PART_SIZE = 100 * (10 ** 9)
+PART_SIZE = 100 * (10 ** 6)
 
 
 class FileInfo(BaseModel):
@@ -27,7 +27,7 @@ class UploadInfo(BaseModel):
     upload_part_urls: list[str]
 
 
-@router.put("/start")
+@router.post("/start")
 def start(request: Request, file_info: FileInfo):
     user = request.session["user"]
     num_parts = file_info.size // PART_SIZE
@@ -35,20 +35,20 @@ def start(request: Request, file_info: FileInfo):
     if file_info.size % PART_SIZE != 0:
         num_parts += 1
 
-    with Session().begin() as session:
+    with Session.begin() as session:
         file_id = session.execute(insert(Files).values(
-            user_id=user.id,
+            user_id=user["id"],
             file_name=file_info.name,
             file_size=file_info.size,
             num_parts=num_parts
-        ).returning(Files.id))
+        ).returning(Files.id)).one()[0]
 
     with Session() as session:
-        s3_folder = session.scalar(select(Users.s3_folder).select_from(Users).where(Users.id == user.id))
+        s3_folder = session.execute(select(Users.s3_folder).select_from(Users).where(Users.id == user["id"])).one()[0]
 
-    key = "/".join(s3_folder, file_id)
+    key = "/".join([str(s3_folder), str(file_id)])
 
-    create_response = s3.create_multipart_upload(Bucket=settings.bucket, key=key)
+    create_response = s3.create_multipart_upload(Bucket=settings.s3_bucket, Key=key)
     upload_id = create_response["UploadId"]
 
     upload_part_urls = []

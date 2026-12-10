@@ -4,13 +4,13 @@
 
 {% block head %}
 {{ super() }}
-<script src="/static/upload.js"></script>
+<script src="/static/upload_files.js"></script>
 {% endblock %}
 
 {% block body %}
 {{ super() }}
 <h1>Upload</h1>
-<form class="form" onsubmit="upload(this); return false">
+<form class="form" onsubmit="upload_files(this); return false">
     <input type="file" name="files" multiple>
     <input type="submit" name="submit">
 </form>
