@@ -22,18 +22,26 @@ class FileInfo(BaseModel):
     size: Annotated[int, Field(gt=0)]  # TODO: limit this
 
 
+class FilePart(BaseModel):
+    url: str
+    size: int
+
+
 class UploadInfo(BaseModel):
     file_id: uuid.UUID
-    upload_part_urls: list[str]
+    file_parts: list[FilePart]
 
 
 @router.post("/start")
 def start(request: Request, file_info: FileInfo):
     user = request.session["user"]
     num_parts = file_info.size // PART_SIZE
+    last_part_size = PART_SIZE
+    leftover_size = file_info.size % PART_SIZE
 
-    if file_info.size % PART_SIZE != 0:
+    if leftover_size != 0:
         num_parts += 1
+        last_part_size = leftover_size
 
     with Session.begin() as session:
         file_id = session.execute(insert(Files).values(
@@ -51,10 +59,10 @@ def start(request: Request, file_info: FileInfo):
     create_response = s3.create_multipart_upload(Bucket=settings.s3_bucket, Key=key)
     upload_id = create_response["UploadId"]
 
-    upload_part_urls = []
+    file_parts = []
 
     for i in range(num_parts):
-        upload_part_urls.append(s3.generate_presigned_url(
+        url = s3.generate_presigned_url(
             "upload_part",
             Params={
                 "Bucket": settings.s3_bucket,
@@ -63,9 +71,14 @@ def start(request: Request, file_info: FileInfo):
                 "PartNumber": i + 1  # 1 indexed
             },
             ExpiresIn=PRESIGNED_URL_EXPIRATION
+        )
+
+        file_parts.append(FilePart(
+            url=url,
+            size=PART_SIZE if i != num_parts - 1 else last_part_size
         ))
 
     return UploadInfo(
         file_id=file_id,
-        upload_part_urls=upload_part_urls
+        file_parts=file_parts
     )
