@@ -1,3 +1,12 @@
+async function upload_part(part, url) {
+    const response = await fetch(url, {
+        method: "PUT",
+        body: part
+    })
+
+    return response.headers.get('Etag').slice(1, -1);
+}
+
 async function upload_file(file) {
     const response = await fetch("/api/upload/start", {
         method: "POST",
@@ -11,7 +20,15 @@ async function upload_file(file) {
     })
 
     const data = await response.json()
-    console.log(data)
+    let uploads = []
+    let offset = 0;
+
+    for (const { url, size } of data.file_parts) {
+        uploads.push(upload_part(file.slice(offset, offset + size), url));
+        offset += size
+    }
+
+    return await Promise.all(uploads);
 }
 
 async function upload_files(form) {
