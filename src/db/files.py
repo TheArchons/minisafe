@@ -23,3 +23,4 @@ class Files(Base):
     num_parts: Mapped[int] = mapped_column(CheckConstraint("num_parts > 0"))
     uploaded_at = Column(DateTime, default=datetime.datetime.now)
     status: Mapped[FileStatus] = mapped_column(default=FileStatus.uploading)
+    upload_id: Mapped[str | None]

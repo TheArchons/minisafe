@@ -31,11 +31,22 @@ async function upload_file(file) {
     return await Promise.all(uploads);
 }
 
+async function complete_upload(upload) {
+
+}
+
 async function upload_files(form) {
     let uploads = []
     for (const file of form.files.files) {
         uploads.push(upload_file(file))
     }
 
-    await Promise.all(uploads)
+    uploads = await Promise.all(uploads);
+    let complete_uploads = []
+
+    for (let upload of uploads) {
+        complete_uploads.push(complete_upload(upload));
+    }
+
+    console.log(await Promise.all(complete_uploads));
 }
