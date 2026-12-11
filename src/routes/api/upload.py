@@ -8,7 +8,7 @@ from src.db.files import Files
 from src.db.session import Session
 from src.s3 import s3
 from src.settings import settings
-from src.utils.s3 import get_key
+from src.utils.s3 import get_key, get_file_url
 
 router = APIRouter()
 
@@ -37,7 +37,7 @@ class UploadResult(BaseModel):
 
 
 @router.post("/start")
-def start(request: Request, file_info: FileInfo):
+def start(request: Request, file_info: FileInfo) -> UploadInfo:
     user = request.session["user"]
     num_parts = file_info.size // PART_SIZE
     last_part_size = PART_SIZE
@@ -98,10 +98,10 @@ def start(request: Request, file_info: FileInfo):
 @router.post("/complete")
 def complete(request: Request, upload_result: UploadResult):
     user = request.session["user"]
-    with Session as session:
+    with Session() as session:
         file = session.get(Files, upload_result.file_id)
 
-    if file is None or file.user_id != user.id:
+    if file is None or file.user_id != user["id"]:
         raise HTTPException(status_code=404, detail="File not found")
 
     key = get_key(file.id)
@@ -121,4 +121,6 @@ def complete(request: Request, upload_result: UploadResult):
         MultipartUpload={"Parts": parts}
     )
 
-    return Response(status_code=200)
+    return {
+        "url": get_file_url(file.id)
+    }

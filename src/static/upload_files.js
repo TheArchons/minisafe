@@ -11,7 +11,7 @@ async function upload_file(file) {
     const response = await fetch("/api/upload/start", {
         method: "POST",
         headers: {
-            'Content-Type': 'application/json'
+            "Content-Type": "application/json"
         },
         body: JSON.stringify({
             name: file.name,
@@ -28,11 +28,26 @@ async function upload_file(file) {
         offset += size
     }
 
-    return await Promise.all(uploads);
+    return{
+        "file_id": data.file_id,
+        "etags": await Promise.all(uploads)
+    };
 }
 
-async function complete_upload(upload) {
+async function complete_upload({ file_id, etags }) {
+    const response = await fetch("/api/upload/complete", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            file_id: file_id,
+            etags: etags
+        })
+    })
 
+    const data = await response.json()
+    return data.url
 }
 
 async function upload_files(form) {
@@ -44,7 +59,7 @@ async function upload_files(form) {
     uploads = await Promise.all(uploads);
     let complete_uploads = []
 
-    for (let upload of uploads) {
+    for (const upload of uploads) {
         complete_uploads.push(complete_upload(upload));
     }
 
