@@ -62,7 +62,11 @@ def start(request: Request, file_info: FileInfo) -> UploadInfo:
 
     key = get_key(file_id)
 
-    create_response = s3.create_multipart_upload(Bucket=settings.s3_bucket, Key=key)
+    create_response = s3.create_multipart_upload(
+        Bucket=settings.s3_bucket,
+        Key=key,
+        ContentDisposition=f"inline; filename={file_info.name}"  # TODO: probably unsafe to do this
+    )
     upload_id = create_response["UploadId"]
 
     # save this upload id in the db so we can use this for completing the upload
