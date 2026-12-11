@@ -15,6 +15,7 @@ async function upload_file(file) {
         },
         body: JSON.stringify({
             name: file.name,
+            type: file.type,
             size: file.size
         })
     })

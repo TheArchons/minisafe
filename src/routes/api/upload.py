@@ -18,6 +18,7 @@ PART_SIZE = 100 * (10 ** 6)
 
 class FileInfo(BaseModel):
     name: str
+    type: str
     size: Annotated[int, Field(gt=0)]  # TODO: limit this
 
 
@@ -65,7 +66,8 @@ def start(request: Request, file_info: FileInfo) -> UploadInfo:
     create_response = s3.create_multipart_upload(
         Bucket=settings.s3_bucket,
         Key=key,
-        ContentDisposition=f"inline; filename={file_info.name}"  # TODO: probably unsafe to do this
+        ContentDisposition=f"inline; filename={file_info.name}",  # TODO: probably unsafe to do this
+        ContentType=file_info.type
     )
     upload_id = create_response["UploadId"]
 
