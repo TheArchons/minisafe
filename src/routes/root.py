@@ -18,7 +18,7 @@ async def root(request: Request):
                 Files.user_id == user["id"]
             ).where(
                 Files.status == FileStatus.uploaded
-            )).all()
+            ).order_by(Files.uploaded_at.desc())).all()
 
     for file in files:
         file.url = get_file_url(file.id)
