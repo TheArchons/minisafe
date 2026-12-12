@@ -86,7 +86,7 @@ async function complete_upload(file_id, etags) {
     return data.url
 }
 
-async function upload_files(form) {
+function upload_files(form) {
     for (const file of form.files.files) {
         upload_file(file)
     }
