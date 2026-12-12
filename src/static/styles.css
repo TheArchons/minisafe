@@ -61,3 +61,20 @@ body {
 .gallery-info-item {
     margin: 0.2em;
 }
+
+table {
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid;
+    padding: 6px;
+}
+
+.result-table {
+    margin-top: 1em;
+}
+
+.result-table-row-complete {
+    background-color: lightgreen;
+}
