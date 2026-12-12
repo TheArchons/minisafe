@@ -21,7 +21,11 @@
             {% if file.file_type in preview_types %}
                 <img src="{{ file.url }}" alt="" class="thumbnail"/>
             {% endif %}
-            <a href="{{ file.url }}" class="gallery-item-link">{{ file.file_name }}</a>
+            <div class="gallery-info">
+                <a href="{{ file.url }}" class="gallery-info-item">{{ file.file_name }}</a>
+                <p class="gallery-info-item">{{ file.human_readable_file_size }}</p>
+                <p class="gallery-info-item">{{ file.human_readable_datetime }}</p>
+            </div>
         </div>
     {% endfor %}
 </div>
