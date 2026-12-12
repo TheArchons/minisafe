@@ -1,13 +1,28 @@
 {% extends "dashboard.html" %}
 
+{% set preview_types = [
+    "image/apng",
+    "image/avif",
+    "image/gif",
+    "image/jpeg",
+    "image/png",
+    "image/svg+xml",
+    "image/webp"
+] %}
+
 {% block title %}Index{% endblock %}
 
 {% block body %}
 {{ super() }}
-<h1>Hello</h1>
-<ul>
-    {% for item in items %}
-        <li>{{ item }}</li>
+<h1>Gallery</h1>
+<div class="gallery">
+    {% for file in files %}
+        <div class="gallery-item">
+            {% if file.file_type in preview_types %}
+                <img src="{{ file.url }}" alt="" class="thumbnail"/>
+            {% endif %}
+            <a href="{{ file.url }}" class="gallery-item-link">{{ file.file_name }}</a>
+        </div>
     {% endfor %}
-</ul>
+</div>
 {% endblock %}

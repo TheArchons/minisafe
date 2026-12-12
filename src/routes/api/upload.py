@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import APIRouter, Request, HTTPException, Response
 from pydantic import BaseModel, Field
 
-from src.db.files import Files
+from src.db.files import Files, FileStatus
 from src.db.session import Session
 from src.s3 import s3
 from src.settings import settings
@@ -52,6 +52,7 @@ def start(request: Request, file_info: FileInfo) -> UploadInfo:
         file = Files(
             user_id=user["id"],
             file_name=file_info.name,
+            file_type=file_info.type,
             file_size=file_info.size,
             num_parts=num_parts
         )
@@ -127,6 +128,10 @@ def complete(request: Request, upload_result: UploadResult):
         MultipartUpload={"Parts": parts}
     )
 
+    with Session.begin() as session:
+        file = session.get(Files, upload_result.file_id)
+        file.status = FileStatus.uploaded
+
     return {
-        "url": get_file_url(file.id)
+        "url": get_file_url(upload_result.file_id)
     }

@@ -20,6 +20,7 @@ class Files(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
     file_name: Mapped[str]
     file_size: Mapped[int] = mapped_column(BigInteger, CheckConstraint("file_size > 0"))
+    file_type: Mapped[str]
     num_parts: Mapped[int] = mapped_column(CheckConstraint("num_parts > 0"))
     uploaded_at = Column(DateTime, default=datetime.datetime.now)
     status: Mapped[FileStatus] = mapped_column(default=FileStatus.uploading)
