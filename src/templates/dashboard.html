@@ -4,8 +4,8 @@
 <nav class="navbar">
     <a href="/">Home</a>
     <a href="/upload">Upload</a>
-    {% if user.role == "admin" %}
-    <a href="users">Users</a>
+    {% if user.role.value == "admin" %}
+    <a href="/users">Users</a>
     {% endif %}
     <a href="/auth/logout">Logout</a>
 </nav>

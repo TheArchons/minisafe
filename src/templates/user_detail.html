@@ -1,0 +1,36 @@
+{% extends "dashboard.html" %}
+
+{% block title %}{{ profile.username }}{% endblock %}
+
+{% block body %}
+{{ super() }}
+<h1>{{ profile.username }}</h1>
+<form action="{{ url_for('update_user', user_id=profile.id) }}" method="POST" class="form">
+    <p>{{ error }}</p>
+    <div class="form-field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" value="{{ profile.username }}" required>
+    </div>
+
+    <div class="form-field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="(unchanged)">
+    </div>
+
+    <div class="form-filed">
+        <label for="role">Role</label>
+        <select name="role" id="role">
+            {% for role in roles %}
+                <option
+                        value="{{ role.value }}"
+                        {% if user.role == role %}selected{% endif %}
+                >
+                    {{ role.value }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <input id="submit" type="submit" value="Submit">
+</form>
+{% endblock %}

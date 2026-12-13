@@ -6,8 +6,10 @@ from starlette.middleware.sessions import SessionMiddleware
 from starlette.responses import RedirectResponse
 from starlette.templating import Jinja2Templates
 
+from src.db.session import Session
+from src.db.users import Users
 from src.lifespan import lifespan
-from src.routes import root, auth, upload, api
+from src.routes import root, auth, upload, users, api
 from src.settings import settings
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -21,7 +23,7 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 
 def current_user(request: Request):
     """For Jinja2 context_processors, so the dashboard has user information"""
-    return {'user': request.session.get('user')}
+    return {'user': request.state.user}
 
 
 app.state.templates = Jinja2Templates(
@@ -43,6 +45,18 @@ async def require_session_middleware(request: Request, call_next):
 
     return await call_next(request)
 
+
+@app.middleware("http")
+async def get_user_information_middleware(request: Request, call_next):
+    logged_in = "user" in request.session
+
+    if logged_in:
+        # get user information
+        with Session() as session:
+            request.state.user = session.get(Users, request.session["user"]["id"])
+
+    return await call_next(request)
+
 app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only=True)
 
 # Routers
@@ -50,4 +64,5 @@ app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, https_only
 app.include_router(root.router)
 app.include_router(auth.router, prefix="/auth")
 app.include_router(upload.router, prefix="/upload")
+app.include_router(users.router, prefix="/users")
 app.include_router(api.router, prefix="/api")

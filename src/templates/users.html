@@ -1,0 +1,24 @@
+{% extends "dashboard.html" %}
+
+{% block title %}Users{% endblock %}
+
+{% block body %}
+{{ super() }}
+<h1>Users</h1>
+<table>
+    <thead>
+        <tr>
+            <th>Username</th>
+            <th>Role</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for user in users %}
+        <tr>
+            <th><a href="/users/{{ user.id }}">{{ user.username }}</a></th>
+            <td>{{ user.role.value }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

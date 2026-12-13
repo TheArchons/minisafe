@@ -5,7 +5,7 @@
 {% block body %}
 <h1>Login</h1>
 
-<form action="{{ url_for('login_form') }}" method="POST" class="form">
+<form action="{{ url_for('login_submit') }}" method="POST" class="form">
     <p>{{ error }}</p>
     <div class="form-field">
         <label for="username">Username</label>
